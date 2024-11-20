@@ -4,6 +4,16 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 
+const session = require('express-session');
+const  uuid= require('uuid');
+
+const connection = require ('./connection/connection')
+const userController = require('./controller/userController')
+const adminController = require ('./controller/adminContoller')
+
+
+
+
 var adminRouter = require('./routes/admin');
 var usersRouter = require('./routes/users');
 
@@ -21,7 +31,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(
   session({
-    secret: 'yourSecretKey', // Secret key used to sign the session ID cookie
+    secret: "secret", // Secret key used to sign the session ID cookie
     resave: false,            // Don't save session if unmodified
     saveUninitialized: false, // Don't create session until something is stored
     cookie: { maxAge: 60000 } // Session expiration in milliseconds (e.g., 1 minute)
@@ -48,3 +58,4 @@ app.use(function(err, req, res, next) {
 });
 
 module.exports = app;
+ 

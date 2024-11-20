@@ -1,9 +1,23 @@
 var express = require('express');
+const userController = require('../controller/userController');
+
 var router = express.Router();
 
 /* GET users listing. */
-router.get('/', function(req, res, next) {
-  res.send('respond with a resource');
-});
+router.get('/',userController.loadhome );
+
+router.get('/product',userController.loadProduct)
+
+router.get('/login',userController.loadLogin)
+
+router.get('/register',userController.loadRegister)
+
+router.post('/register',userController.verifyRegister)
+
+router.post ('/verify',userController.verifyLogin)
+
+
+
+
 
 module.exports = router;
