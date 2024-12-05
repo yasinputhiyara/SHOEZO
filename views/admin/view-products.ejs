@@ -1,0 +1,217 @@
+<%- include("../partials/adminheader") %>
+
+<link rel='stylesheet' href='https://cdn.jsdelivr.net/npm/sweetalert2@7.12.15/dist/sweetalert2.min.css'></link>
+
+  <div class="container-scroller">
+    <%- include("../partials/adminSidebar") %>
+
+      <div class="container-fluid page-body-wrapper">
+        <%- include("../partials/adminNav") %>
+
+          <div class="main-panel">
+            <div class="content-wrapper">
+
+              <div class="page-header">
+                <h3 class="page-title">Form elements</h3>
+                <a href="/admin/add-product" class="btn btn-primary">Add Proudct</a>
+                <nav aria-label="breadcrumb">
+                  <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#">Forms</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                      Form elements
+                    </li>
+                  </ol>
+                </nav>
+              </div>
+
+
+              <div class="content-header">
+                <div>
+                  <h2 class="content-title card-title">Products</h2>
+                </div>
+              </div>
+              <header class="card-header text-center mb-20">
+                <form action="" method="get" class="d-inline">
+                  <div class="input-group input-group-sm border border-1 border-grey rounded-pill"
+                    style="width: 500px; margin-left: 230px;">
+                    <input type="text" class="form-control border-0 rounded-pill"
+                      placeholder="Search products or brands" name="search">
+                    <button class="btn  border-0" type="submit">Search</button>
+                  </div>
+                </form>
+              </header>
+              <div class="right mt-5">
+                <table class="table table-striped">
+                  <thead>
+                    <tr>
+                      <th scope="col"><b>Product name</b></th>
+                      <th scope="col"><b>Brand</b></th>
+                      <th scope="col"><b>Category</b></th>
+                      <th scope="col"><b>Sale Price</b></th>
+                      <th scope="col"><b>Regular Price</b></th>
+                      <th scope="col"><b>Quantity</b></th>
+                      <th scope="col"><b>Offer</b></th>                      
+                      <th scope="col"><b>Offer</b></th>                      
+                      <th scope="col"><b>Action</b></th>
+                      <th scope="col"><b>Edit</b></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% for(let i=0; i<data.length ; i++){ %>
+
+                      
+                    <tr>
+                      <td><%= data[i].productName  %></td>
+                      <td><%= data[i].brand  %></td>
+                      <td><%= data[i].category.name  %></td>
+                      <td><%= data[i].salePrice  %></td>
+                      <td> <%= data[i].regularPrice %>    </td>
+                      <td> <%= data[i].quantity %>    </td>
+                      <td>
+                        <% if(locals.data[i].productOffer){ %>
+                          <%= data[i].productOffer  %>
+                          <% }else{ %>
+                            0%
+                            <% } %>
+                      </td>
+                      <td>  
+                        
+                        <% if(locals.data[i].productOffer === 0) {%>
+                          <button class="btn btn-info" onclick="addOffer('<%= data[i]._id %>')" style="width: 100px;">
+                            <a href="#" class="text-white">Add Offer</a>
+                          </button>
+                          <% }else{ %>
+                            <button class="btn btn-info" onclick="removeOffer('<%= data[i]._id %>') " style="width: 100px;">
+                              <a href="#" class="text-white">Remove</a>
+                            </button>
+                            <% } %>
+                        
+
+                        
+
+                      </td>
+                      
+                      <td>
+                        <% if(data[i].isBlocked === false ){ %>
+                          <button class="btn btn-danger" style="width: 80px;">
+                            <a href="/admin/blockProduct?id=<%= data[i]._id  %>" class="text-white" style="text-decoration: none;">Block</a>
+                          </button>
+                          <% }else{ %>
+                            <button class="btn btn-success" style="width: 80px;">
+                              <a href="/admin/unblockProduct?id=<%= data[i]._id  %>" class="text-white" style="text-decoration: none;">Unblock</a>
+                            </button>
+                            <% } %>                       
+
+                        
+
+                      </td>
+                      <td>
+                        <button class="btn btn-info" style="width: 80px;">
+                          <a href="/admin/edit-product/?id=<%= data[i]._id  %>" class="text-white" style="text-decoration: none;">Edit</a>
+                        </button>
+                      </td>
+                    </tr>
+                    <% } %>
+
+                  </tbody>
+
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="container mt-3">
+          </div>
+
+
+
+      </div>
+
+      <footer class="footer">
+        <div class="d-sm-flex justify-content-center justify-content-sm-between">
+          <span class="text-muted d-block text-center text-sm-left d-sm-inline-block">Copyright © bootstrapdash.com
+            2020</span>
+          <span class="float-none float-sm-right d-block mt-1 mt-sm-0 text-center">
+            Free
+            <a href="https://www.bootstrapdash.com/bootstrap-admin-template/" target="_blank">Bootstrap admin
+              templates</a>
+            from Bootstrapdash.com</span>
+        </div>
+      </footer>
+  </div>
+  </div>
+  </div>
+
+  <script>
+    async function addOffer(productId){
+      const {value:amount} = await Swal.fire({
+        title:"offer in percentage",
+        input:'number',
+        inputLabel: 'percentage',
+        inputPlaceholder:'%'
+      })
+
+      $.ajax({
+        url:"/admin/addProductOffer",
+        method:"post",
+        data:{
+          percentage:amount,
+          productId:productId
+        },
+        success:(response)=>{
+          if(response.status === true){
+            location.reload()
+            Swal.fire('Offer added ' , 'The offer has been removed ', 'success')
+          }else{
+            alert('failed')
+          }
+        }
+      })
+
+    }
+
+    function removeOffer(productId){
+      try {
+        Swal.fire({
+          title:"Remove Offer",
+          text:"Are you sure you want to remove this offer ",
+          showCancelButton:true,
+          confirmButtonColor:'dee',
+          confirmButtonText:"Yes",
+          time:5000,
+          timeProgressBar:true
+        }).then( async (result)=>{
+          if(result.isConfirmed){
+            $.ajax({
+              url:"/admin/removeProductOffer",
+              method:"post",
+              data:{
+                productId:productId
+
+              },
+              success:(response)=>{
+                if(response.status === true){
+                  Swal.fire('Removed' , ' The offer has been removed ' , 'success')
+                  location.reload()
+                }else if(response.status === false){
+                  Swal.fire('failed')
+                }else{
+                  alert('failed')
+
+                }
+              }
+            })
+          }
+        })
+      } catch (error) {
+        console.error(error);
+        
+        
+      }
+    }
+
+  </script>
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <%- include("../partials/adminfooter") %>

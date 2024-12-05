@@ -37,3 +37,11 @@ res.render('layouts/main', {
 //---------------
  <%- include("../partials/header") %>
  <%- include("../partials/footer") %>
+
+
+ //------------------
+
+ make this form validate  using get element by id
+1.if the user enter the feild with out entering anthing giva a error message to each feilds
+2.the password should contain 6 letters and should have a Capital ,a special character and a number if not give an error message 
+2.password  and username doesnot contain any space or dot  if there give an error message    

@@ -1,0 +1,54 @@
+
+<%- include("../partials/adminheader") %>
+
+<div class="container-scroller">
+    <%- include("../partials/adminSidebar") %>
+
+    <div class="container-fluid page-body-wrapper">
+        <%- include("../partials/adminNav") %>
+
+        <div class="main-panel">
+            <div class="content-wrapper">
+
+                <div class="container">
+                    <div class="row justify-content-center">
+                        <div class="col-md-6 mt-60">
+                            <form method="post" action="/admin/editCategory/<%= category._id  %>">
+                                <div class="d-grid text-end mt-30 col-md-5">
+                                    <button class="btn btn-primary" type="submit">Update category</button>
+                                </div>
+                                <div class="mb-4 mt-30">
+                                    <label for="product_name" class="form-label">Name</label>
+                                    <input type="text" name="categoryName" value="<%= category.name %>" class="form-control border" />
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="form-label">Description</label>
+                                    <textarea name="description" class="form-control border"> <%= category.description  %></textarea>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                
+            </div>
+
+            
+            <footer class="footer">
+                <div class="d-sm-flex justify-content-center justify-content-sm-between">
+                  <span class="text-muted d-block text-center text-sm-left d-sm-inline-block">Copyright © bootstrapdash.com 2020</span>
+                  <span class="float-none float-sm-right d-block mt-1 mt-sm-0 text-center"> Free <a href="https://www.bootstrapdash.com/bootstrap-admin-template/" target="_blank">Bootstrap admin templates</a> from Bootstrapdash.com</span>
+                </div>
+            </footer>
+        </div>
+
+
+    </div>
+</div>
+
+<%- include("../partials/adminfooter") %>
+
+
+
+

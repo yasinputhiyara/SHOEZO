@@ -1,0 +1,189 @@
+<%- include("../partials/header") %>
+
+<style>
+/* Your existing styles */
+.card {
+  width: 350px;
+  padding: 10px;
+  border-radius: 20px;
+  background: #fff;
+  border: none;
+  height: 350px;
+  position: relative;
+}
+
+.container {
+  height: 100vh;
+}
+
+body {
+  background: #eee;
+}
+
+.mobile-text {
+  color: #989696b8;
+  font-size: 15px;
+}
+
+.form-control {
+  margin-right: 12px;
+}
+
+.form-control:focus {
+  color: #495057;
+  background-color: #fff;
+  border-color: #ff8880;
+  outline: 0;
+  box-shadow: none;
+}
+
+.cursor {
+  cursor: pointer;
+}
+</style>
+<div class="d-flex justify-content-center align-items-center container">
+  <div class="card py-5 px-3">
+    <h5 class="m-0">Mobile Phone Verification</h5>
+    <span class="mobile-text">
+      Enter the code we just sent to your mobile phone
+      <b class="text-danger">+91 86684833</b>
+    </span>
+
+    <div class="d-flex flex-row mt-5">
+      <input type="text" class="form-control otp-input" maxlength="1" required>
+      <input type="text" class="form-control otp-input" maxlength="1" required>
+      <input type="text" class="form-control otp-input" maxlength="1" required>
+      <input type="text" class="form-control otp-input" maxlength="1" required>
+      <input type="text" class="form-control otp-input" maxlength="1" required>
+      <input type="text" class="form-control otp-input" maxlength="1" required>
+      <input type="hidden" id="email" value="<%= user.email %>">
+    </div>
+
+    <div class="text-center mt-5">
+      <button class="btn btn-primary" id="verifyOtpButton">Verify</button>
+      <span class="d-block mobile-text mt-3">Didn't receive the code?</span>
+      <span class="font-weight-bold text-danger cursor">Resend</span>
+    </div>
+
+    <div id="responseMessage" class="text-center mt-3"></div>
+
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    document.getElementById("otp").focus();
+
+    let timer = 60;
+    let timerInterval;
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timer--;
+            document.getElementById("timerValue").textContent = timer;
+            if (timer <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById("timerValue").classList.add("expired");
+                document.getElementById("timerValue").textContent = "Expired";
+                document.getElementById("otp").disabled = true;
+            }
+        }, 1000);
+    }
+    startTimer();
+
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const otpInputs = document.querySelectorAll(".otp-input");
+    const verifyOtpButton = document.getElementById("verifyOtpButton");
+    const responseMessage = document.getElementById("responseMessage");
+
+    // Auto-focus next input
+    otpInputs.forEach((input, index) => {
+      input.addEventListener("input", () => {
+        if (input.value.length === 1 && index < otpInputs.length - 1) {
+          otpInputs[index + 1].focus();
+        }
+      });
+
+      // Handle backspace for better UX
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Backspace" && input.value === "" && index > 0) {
+          otpInputs[index - 1].focus();
+        }
+      });
+    });
+
+    // Verify OTP on button click
+    verifyOtpButton.addEventListener("click", () => {
+      // Collect OTP digits
+      const otp = Array.from(otpInputs)
+        .map((input) => input.value.trim())
+        .join("");
+
+      if (otp.length !== 6) {
+        Swal.fire({
+          icon: "error",
+          title: "Invalid OTP",
+          text: "Please enter all 6 digits of the OTP.",
+        });
+        return;
+      }
+
+      // Show SweetAlert loading
+      // Swal.fire({
+      //   title: "Verifying OTP...",
+      //   text: "Please wait while we verify your code.",
+      //   icon: "info",
+      //   showConfirmButton: false,
+      //   allowOutsideClick: false,
+      //   didOpen: () => {
+      //     Swal.showLoading();
+      //   },
+      // });
+
+      // Send OTP to backend
+      fetch("/verify-otp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ otp }),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          // Swal.close(); // Close loading dialog
+
+          if (data.success) {
+            Swal.fire({
+              icon: "success",
+              title: "OTP Verified",
+              text: "Your verification was successful!",
+            }).then(() => {
+              // Redirect on success
+              window.location.href = data.redirectUrl || "/";
+            });
+          } else {
+            Swal.fire({
+              icon: "error",
+              title: "Verification Failed",
+              text: data.message || "Invalid OTP. Please try again.",
+            });
+          }
+        })
+        .catch((error) => {
+          Swal.fire({
+            icon: "error",
+            title: "Error Occurred",
+            text: "An error occurred while verifying your OTP. Please try again later.",
+          });
+          console.error("Error:", error);
+        });
+    });
+  });
+</script>
