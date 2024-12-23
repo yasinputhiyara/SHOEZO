@@ -8,72 +8,54 @@ module.exports = {
 
     loadLogin: async (req, res) => {
         try {
-            const error = req.session.error || null; // Get error message from the session
-            req.session.error = null; // Clear the error message after it's displayed
+            // Retrieve error message from session and clear it afterward
+            const error = req.session.error || null;
+            req.session.error = null;
+    
+            // If already logged in as admin, redirect to the admin dashboard
             if (req.session.admin) {
-                res.redirect('/admin');
-            } else {
-                res.render('admin/login', { error }); // Pass the error to the view
+                return res.redirect('/admin');
             }
-        } catch (error) {
-            
-
+    
+            // Render the login page with error messages if any
+            res.render('admin/login', { error });
+        } catch (err) {
+            console.error('Error loading login page:', err);
+            res.status(500).redirect('/error'); // Redirect to error page on failure
         }
-
     },
-
-    verifyLogin:async (req,res)=>{
+    
+    verifyLogin: async (req, res) => {
         try {
-            
-            const {username,password} = req.body
-            const admin = await User.findOne({username , isAdmin:true})
-            if(admin){
-                const passwordMatch = bcrypt.compare(password , admin.password);
-                if (passwordMatch){
-                    req.session.admin =true ;
-                    return res.redirect('/admin')
-                }else{
-                    return res.redirect('/admin/login')
+            const { username, password } = req.body;
+    
+            // Find admin user with the provided username
+            const admin = await User.findOne({ username, isAdmin: true });
+    
+            if (admin) {
+                // Compare the provided password with the hashed password in the database
+                const passwordMatch = await bcrypt.compare(password, admin.password);
+    
+                if (passwordMatch) {
+                    // Store admin session and redirect to dashboard
+                    req.session.admin = true;
+                    return res.redirect('/admin');
+                } else {
+                    // Invalid password
+                    req.session.error = 'Invalid username or password';
+                    return res.redirect('/admin/login');
                 }
-            }else{
-                return res.redirect('/admin/login')
+            } else {
+                // Username not found
+                req.session.error = 'Invalid username or password';
+                return res.redirect('/admin/login');
             }
-
-        } catch (error) {
-            console.log('login error',error);
-            return res.redirect('/error')
-            
+        } catch (err) {
+            console.error('Error verifying login:', err);
+            return res.redirect('/error'); // Redirect to error page on failure
         }
-
-
-
-        // try {
-        //     const username = req.body.username;
-        //     const password = req.body.password;
-
-        //     const admin = await Admin.findOne({ username: username });
-
-        //     if (admin) {
-        //         const passwordMatch = await bcrypt.compare(password, admin.password);
-
-        //         if (passwordMatch) {
-        //             req.session.admin = req.body.username; // Set session variable for admin
-        //             res.redirect("/admin/dashboard");
-        //             console.log("Admin login success");
-        //         } else {
-        //             req.session.error = "Password doesn't match"; // Set error message in session
-        //             return res.redirect('/admin'); // Redirect to login page
-        //         }
-        //     } else {
-        //         req.session.error = "Invalid username"; // Set error message in session
-        //         return res.redirect('/admin'); // Redirect to login page
-        //     }
-
-        // } catch (error) {
-        //     console.error(error);
-        //     res.status(500).send("Internal Server Error");
-        // }
     },
+    
 
     loadDashboard: async (req,res)=>{
         try {

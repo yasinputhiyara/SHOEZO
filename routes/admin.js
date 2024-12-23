@@ -39,13 +39,14 @@ router.get("/view-users" , adminAuth , customerController.customerInfo)
 router.get('/block-user',adminAuth , customerController.blockCustomer)
 router.get('/unblock-user',adminAuth , customerController.unBlockCustomer)
 
-router.get('/update-user/:_id',adminAuth,adminController.updateUser)
-router.put('/update-user/:_id' , adminController.verifyUpdate)
+// router.get('/update-user/:_id',adminAuth,adminController.updateUser)
+// router.put('/update-user/:_id' , adminController.verifyUpdate)
 
 router.get('/view-products',adminAuth,productController.getProduct )
 router.get('/add-product',adminAuth,productController.getAddProduct)
 
 router.post('/add-product',adminAuth,upload.array("images", 4),productController.addProduct)
+
 router.get('/blockProduct',adminAuth,productController.blockProduct)
 router.get('/unblockProduct',adminAuth,productController.unblockProduct)
 router.get('/edit-product',productController.getEditProduct)

@@ -90,7 +90,7 @@
             <!-- Classy Menu -->
             <nav class="classy-navbar" id="essenceNav">
                 <!-- Logo -->
-                <a class="nav-brand" href="index.html"><img src="/images/core-img/shezo 1.png" alt=""></a>
+                <a class="nav-brand" href="/"><img src="/images/core-img/shezo 1.png" alt=""></a>
                 <!-- Navbar Toggler -->
                 <div class="classy-navbar-toggler">
                     <span class="navbarToggler"><span></span><span></span><span></span></span>
@@ -105,7 +105,7 @@
                     <div class="classynav mt-3">
                         <ul>
                             <li>
-                                <a href="#">SHOP</a>
+                                <a href="/shop">SHOP</a>
                                 <div class="megamenu">
                                     <ul class="single-mega cn-col-4">
                                         <li class="title"><a href="">Women's Collection</a></li>
@@ -119,7 +119,7 @@
                                 </div>
                             </li>
                             <li>
-                                <a href="#">MEN</a>
+                                <a href="/shop">MEN</a>
                                 <div class="megamenu">
                                     <ul class="single-mega cn-col-4">
                                         <li class="title"><a href="">Women's Collection</a></li>
@@ -138,7 +138,7 @@
                                     </ul>
                             </li>
                             <li>
-                                <a href="#">WOMEN</a>
+                                <a href="/shop">WOMEN</a>
                                 <div class="megamenu">
                                     <ul class="single-mega cn-col-4">
                                         <li class="title"><a href="">Women's Collection</a></li>
@@ -157,7 +157,7 @@
                                     </ul>
                             </li>
                             <li>
-                                <a href="#">KIDS</a>
+                                <a href="/shop">KIDS</a>
                                 <div class="megamenu">
                                     <ul class="single-mega cn-col-4">
                                         <li class="title"><a href="">Women's Collection</a></li>
@@ -198,21 +198,26 @@
               </form>
             </div>
   
-  
-            <div class="favourite-area">
-              <a href="#">ACCOUNT</a>
-            </div>
+            <% if(user){ %>
+                <div class="favourite-area">
+                    <a href="/user-account">ACCOUNT</a>
+                  </div>
+                <% } %>
+           
             <!-- Favourite Area -->
             <div class="favourite-area">
-              <a href="#"><img src="images/core-img/heart.svg" alt="" /></a>
+              <a href=""><img src="images/core-img/heart.svg" alt="" /></a>
             </div>
             <!-- User Login Info -->
-            <div class="user-login-info">
-              <a href="#"><img src="images/core-img/user.svg" alt="" /></a>
-            </div>
+             <% if(!user){ %>
+                <div class="user-login-info">
+                    <a href="/login"><img src="images/core-img/user.svg" alt="" /></a>
+                  </div>
+             <% } %>
+            
             <!-- Cart Area -->
             <div class="cart-area">
-              <a href="#" id="essenceCartBtn"
+              <a href="/cart" id="essenceCartBtn"
                 ><img src="images/core-img/bag.svg" alt="" /> <span>3</span></a
               >
             </div>

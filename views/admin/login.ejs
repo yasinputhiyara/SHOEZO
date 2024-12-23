@@ -134,7 +134,9 @@ margin-right: 4px;
   <form id="adminLoginForm" action="/admin/verify" method="post">
       <h3>ADMIN LOGIN</h3>
   
-      <p style="color: red ; text-align: center;"><%- error  %></p>
+      <% if (error) { %>
+        <div class="error-message" style="color: red; "><%= error %></div>
+    <% } %>
       <label for="username">Username</label>
       <input type="text" name="username" placeholder="Username" id="username">
       <span id="username-error" class="error-message" style="color: red; display: none;">Username is required.</span>

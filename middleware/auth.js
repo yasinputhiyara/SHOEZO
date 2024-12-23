@@ -2,26 +2,25 @@
 const { response } = require('express');
 const {User} = require('../model/User')
 
-const userAuth = (req,res,next)=>{
-
-    if(req.session.user){
+const userAuth = (req, res, next) => {
+    if (req.session.user) {
         User.findById(req.session.user)
-        .then(data=>{
-            if(data && !data.isBlocked){
-
-                next();
-            }else{
-                res.redirect('/login')
-            }
-        }).catch(error=>{
-            console.log("Error in user auth middleware")
-            res.status(500).send("Internal Server Error")
-            
-        })
-    }else{
-        res.redirect('/login')
+            .then(data => {
+                if (data && !data.isBlocked) {
+                    next(); 
+                } else {
+                    req.session.error = "Your account is blocked!";
+                    res.redirect('/login');
+                }
+            })
+            .catch(error => {
+                console.error("Error in userAuth middleware:", error);
+                
+            });
+    } else {
+        res.redirect('/login'); 
     }
-}
+};
 
 const adminAuth = (req, res, next) => {
     if (req.session && req.session.admin) {

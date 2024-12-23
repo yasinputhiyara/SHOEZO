@@ -86,7 +86,7 @@ module.exports = {
                 quantity:{$gt:0}
 
             })
-            console.log(productData)
+            // console.log(productData)
 
             // productData.sort((a,b)=> new Date(b.createOn)-new Date(a.createOn))
             // productData = productData.slice(0,4);
@@ -107,8 +107,48 @@ module.exports = {
 
     loadShop: async (req,res)=>{
         try {
-            res.render('user/shop')
+
+            const user  =req.session.user
+            const userData  = await User.findOne({_id:user })
+            const categories = await Category.find({isListed:true})
+            const categoryIds = categories.map((category)=>category._id.toString())
+
+            //pagination
+            const page = parseInt(req.query.page) || 1;
+            const limit = 9
+            const skip = (page-1)*limit;
+            const products = await Product.find({
+                // isBlocked:false,
+                category:{$in:categoryIds},
+                quantity:{$gt:0}
+            }).sort({createdOn : -1}).skip(skip).limit(limit)
+
+            const totalProducts = await Product.countDocuments({
+                // isBlocked:false,
+                category:{$in:categoryIds},
+                quantity:{$gt:0}
+
+            })
+
+            const totalPages = Math.ceil(totalProducts/limit)
+
+            const brands = await Brand.find({isBlocked:false});
+            const categorieswithIds = categories.map(category=>({_id:category._id,name:category.name}))
+
+
+            res.render('user/shop', {
+                user:userData,
+                products:products,
+                category:categorieswithIds,
+                brand:brands,
+                totalProducts:totalProducts,
+                currentPage:page,
+                totalPages:totalPages,
+                
+
+            })
         } catch (error) {
+            console.error(error)
             
         }
     },
@@ -192,7 +232,7 @@ module.exports = {
                 req.session.user = saveUserData._id;
                 console.log('Session User:', req.session.user);
 
-                return res.json({ success: true, redirectUrl: "/" });
+                return res.json({ success: true, redirectUrl: "/login" });
             } else {
                 console.error('Invalid OTP');
                 return res.status(400).json({ success: false, message: "Invalid OTP, please try again" });
@@ -206,6 +246,7 @@ module.exports = {
 
 
     resendOtp: async (req, res) => {
+        
 
         try {
             console.log("USER DATA", req.session.userData)
@@ -292,18 +333,6 @@ module.exports = {
 
         }
     },
-
-    
-
-
-    loadProduct: async (req, res) => {
-        try {
-            res.render('user/single-product-details', { title: "Product" })
-        } catch (error) {
-
-        }
-    },
-
 
 
     logout: async (req,res)=>{

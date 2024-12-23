@@ -54,6 +54,11 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session())
 
+app.use((req, res, next) => {
+  res.locals.user = req.session.user || null;
+  next();
+});
+
 app.use('/admin', adminRouter);
 app.use('/', usersRouter);
 
@@ -61,6 +66,8 @@ app.use('/', usersRouter);
 app.use(function(req, res, next) {
   next(createError(404));
 });
+
+
 
 // error handler
 app.use(function(err, req, res, next) {
